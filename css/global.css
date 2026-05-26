@@ -1,0 +1,296 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&family=JetBrains+Mono:wght@300;400;700&display=swap');
+
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --bg:           #050810;
+  --bg2:          #080d1a;
+  --surface:      rgba(255,255,255,0.04);
+  --surface2:     rgba(255,255,255,0.07);
+  --border:       rgba(255,255,255,0.08);
+  --border-glow:  rgba(99,210,255,0.25);
+  --cyan:         #63d2ff;
+  --gold:         #f5c842;
+  --rose:         #ff6b8a;
+  --green:        #4ade80;
+  --purple:       #a855f7;
+  --text:         #e8edf5;
+  --muted:        #5a6a7e;
+  --muted2:       #8899aa;
+  --font-body:    'Outfit', 'Segoe UI', sans-serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-mono:    'JetBrains Mono', 'Courier New', monospace;
+}
+
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; background: #050810; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── Cursor personalizado ───────────────────────────────── */
+.cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: difference;
+  transition: transform 0.1s;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--cyan);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%, -50%);
+  transition: width 0.2s, height 0.2s, opacity 0.2s;
+  opacity: 0.5;
+}
+.cursor-ring.expand { width: 56px; height: 56px; opacity: 0.25; }
+
+/* ── Canvas partículas ──────────────────────────────────── */
+#particles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ── Navbar ─────────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 40px;
+  background: rgba(5,8,16,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.nav-logo img {
+  height: 32px;
+  width: auto;
+  opacity: 0.9;
+}
+.nav-logo-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+}
+.nav-links {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  flex-wrap: wrap;
+}
+.nav-links a {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted2);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.nav-links a:hover,
+.nav-links a.active {
+  color: var(--cyan);
+  border-color: var(--border-glow);
+  background: rgba(99,210,255,0.06);
+}
+
+/* ── Page wrapper ───────────────────────────────────────── */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 2px; }
+
+/* ── Línea decorativa ───────────────────────────────────── */
+.glow-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  margin: 60px 0;
+  opacity: 0.3;
+}
+
+/* ── Botones ────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: all 0.25s;
+}
+.btn-primary {
+  background: var(--cyan);
+  color: #050810;
+}
+.btn-primary:hover {
+  box-shadow: 0 0 30px rgba(99,210,255,0.5);
+  transform: translateY(-2px);
+}
+.btn-outline {
+  background: transparent;
+  color: var(--cyan);
+  border: 1px solid var(--border-glow);
+}
+.btn-outline:hover {
+  background: rgba(99,210,255,0.08);
+  transform: translateY(-2px);
+}
+
+/* ── Títulos de sección ─────────────────────────────────── */
+.section-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 10px;
+  opacity: 0.8;
+}
+.section-heading {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1.15;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+/* ── Cards de vidrio ────────────────────────────────────── */
+.glass-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(99,210,255,0.04), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.glass-card:hover {
+  border-color: var(--border-glow);
+  transform: translateY(-4px);
+}
+.glass-card:hover::before { opacity: 1; }
+
+/* ── Chips / Tags ───────────────────────────────────────── */
+.chip {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: rgba(99,210,255,0.08);
+  border: 1px solid rgba(99,210,255,0.2);
+  color: var(--cyan);
+  letter-spacing: 0.5px;
+}
+
+/* ── Animación al hacer scroll ──────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Responsive ─────────────────────────────────────────── */
+@media (max-width: 768px) {
+  nav { padding: 12px 20px; }
+  .nav-links a { font-size: 10px; padding: 5px 10px; }
+}
+
+/* ── FOOTER CONTACTO ────────────────────────────────────── */
+footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 48px 40px;
+  text-align: center;
+}
+.footer-title {
+  font-family: var(--font-mono);
+  font-size: 11px; letter-spacing: 3px;
+  text-transform: uppercase; color: var(--cyan);
+  margin-bottom: 28px; opacity: 0.8;
+}
+.contact-btns {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 36px;
+}
+.contact-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: var(--font-body);
+  transition: all 0.25s;
+  border: 1px solid transparent;
+}
+.contact-btn .btn-icon { font-size: 20px; }
+.btn-facebook  { background: rgba(24,119,242,0.12); color: #4f9ef8; border-color: rgba(24,119,242,0.25); }
+.btn-facebook:hover  { background: rgba(24,119,242,0.22); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(24,119,242,0.3); }
+.btn-instagram { background: rgba(225,48,108,0.12); color: #f06292; border-color: rgba(225,48,108,0.25); }
+.btn-instagram:hover { background: rgba(225,48,108,0.22); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(225,48,108,0.3); }
+.btn-whatsapp  { background: rgba(37,211,102,0.12); color: #4ade80; border-color: rgba(37,211,102,0.25); }
+.btn-whatsapp:hover  { background: rgba(37,211,102,0.22); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(37,211,102,0.3); }
+.btn-gmail     { background: rgba(234,67,53,0.12); color: #f87171; border-color: rgba(234,67,53,0.25); }
+.btn-gmail:hover     { background: rgba(234,67,53,0.22); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(234,67,53,0.3); }
+.footer-copy { font-size: 12px; color: var(--muted); font-family: var(--font-mono); }
+@media(max-width:480px) {
+  .contact-btn span.btn-label { display: none; }
+  .contact-btn { padding: 13px; border-radius: 50%; }
+  footer { padding: 40px 20px; }
+}

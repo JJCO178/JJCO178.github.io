@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Certificados — Jenapaoly Cruz Orizano</title>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    .container { max-width: 1200px; margin: 0 auto; padding: 120px 40px 100px; }
+
+    /* ── Layout índice + grid ── */
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 28px;
+      margin-top: 40px;
+      align-items: start;
+    }
+    @media(max-width:900px){ .layout { grid-template-columns: 1fr; } }
+
+    /* ── Índice lateral ── */
+    .cert-index {
+      position: sticky;
+      top: 90px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+    .cert-index::-webkit-scrollbar { width: 3px; }
+    .cert-index::-webkit-scrollbar-thumb { background: var(--cyan); }
+
+    .index-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .index-search {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 13px;
+      padding: 8px 12px;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+    .index-search:focus { border-color: var(--border-glow); }
+
+    .index-list { list-style: none; }
+    .index-item {
+      font-size: 11px;
+      color: var(--muted2);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.4;
+    }
+    .index-item:hover { background: rgba(99,210,255,0.06); color: var(--text); }
+    .index-item.active { background: rgba(99,210,255,0.1); color: var(--cyan); }
+    .index-num { font-family: var(--font-mono); font-size: 10px; color: var(--muted); flex-shrink: 0; width: 24px; }
+
+    /* ── Grid certificados ── */
+    .certs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .cert-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.3s;
+      scroll-margin-top: 100px;
+    }
+    .cert-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .cert-card.highlighted {
+      border-color: var(--cyan);
+      box-shadow: 0 0 25px rgba(99,210,255,0.25);
+    }
+    .cert-card.hidden { display: none; }
+
+    .cert-thumb {
+      width: 100%;
+      aspect-ratio: 4/2.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      position: relative;
+    }
+    .cert-thumb::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent, rgba(5,8,16,0.85));
+    }
+    .cert-num {
+      position: absolute;
+      bottom: 8px; right: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(255,255,255,0.3);
+      z-index: 1;
+    }
+
+    .cert-body { padding: 14px 16px; }
+    .cert-name   { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; line-height: 1.4; }
+    .cert-issuer { font-size: 11px; color: var(--muted2); margin-bottom: 10px; }
+    .cert-footer { display: flex; justify-content: space-between; align-items: center; }
+    .cert-year   { font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+    .cert-dl {
+      font-size: 11px; color: var(--cyan);
+      border: 1px solid rgba(99,210,255,0.2);
+      border-radius: 4px; padding: 3px 10px;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .cert-dl:hover { background: rgba(99,210,255,0.1); }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(5,8,16,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface2);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      max-width: 620px;
+      width: 100%;
+      padding: 36px;
+      position: relative;
+      animation: modalIn 0.3s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none;
+      color: var(--muted2); font-size: 22px; cursor: pointer;
+    }
+    .modal-close:hover { color: #fff; }
+    .modal-icon   { font-size: 56px; margin-bottom: 14px; }
+    .modal-name   { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .modal-issuer { font-size: 13px; color: var(--cyan); font-family: var(--font-mono); margin-bottom: 16px; }
+    .modal-desc   { font-size: 13px; color: var(--muted2); line-height: 1.7; margin-bottom: 22px; }
+    .modal-meta   { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+    .modal-meta-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; }
+    .modal-meta-label { font-size: 10px; color: var(--muted); text-transform: uppercase; font-family: var(--font-mono); letter-spacing: 1px; }
+    .modal-meta-val   { font-size: 14px; color: var(--text); font-weight: 600; margin-top: 2px; }
+    .modal-actions { display: flex; gap: 10px; }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<nav>
+  <a class="nav-logo" href="../index.html">
+    <img src="../img/logo_unheval.png" alt="UNHEVAL"/>
+    <img src="../img/logo_sistemas.png" alt="Sistemas"/>
+    <span class="nav-logo-text">JENAPAOLY.CV</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Inicio</a></li>
+    <li><a href="estudios.html">Estudios</a></li>
+    <li><a href="cursos.html">Cursos</a></li>
+    <li><a href="certificados.html" class="active">Certificados</a></li>
+    <li><a href="profesional.html">Profesional</a></li>
+    <li><a href="../admin/editar.html">✏️ Editar</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+<div class="container">
+
+  <p class="section-eyebrow">50 documentos</p>
+  <h1 class="section-heading">Certificados</h1>
+  <p style="color:var(--muted2);font-size:14px;margin-bottom:10px;">
+    Haz clic en cualquier certificado para ver los detalles. Usa el índice para ir directo a uno.
+  </p>
+
+  <div class="layout">
+
+    <!-- ÍNDICE LATERAL -->
+    <div class="cert-index">
+      <div class="index-title">📋 Índice</div>
+      <input type="text" class="index-search" id="indexSearch" placeholder="Buscar certificado..." oninput="buscar()"/>
+      <ul class="index-list" id="indexList"></ul>
+    </div>
+
+    <!-- GRID -->
+    <div class="certs-grid" id="certsGrid"></div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="cerrarModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="cerrarModalDirecto()">✕</button>
+    <div class="modal-icon"   id="mIcon"></div>
+    <div class="modal-name"   id="mName"></div>
+    <div class="modal-issuer" id="mIssuer"></div>
+    <div class="modal-desc"   id="mDesc"></div>
+    <div class="modal-meta">
+      <div class="modal-meta-item"><div class="modal-meta-label">Año</div><div class="modal-meta-val" id="mYear"></div></div>
+      <div class="modal-meta-item"><div class="modal-meta-label">Duración</div><div class="modal-meta-val" id="mHours"></div></div>
+      <div class="modal-meta-item"><div class="modal-meta-label">Plataforma</div><div class="modal-meta-val" id="mPlat"></div></div>
+    </div>
+    <div class="modal-actions">
+      <a href="#" class="btn btn-primary" id="mDownload" download>⬇ Descargar PDF</a>
+      <button class="btn btn-outline" onclick="cerrarModalDirecto()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const icons = ['🏆','🎓','📜','⭐','🥇','💡','🔬','📊','🛡️','🚀','🎯','🌟','📱','💻','🔐','📈','🤖','☁️','🧠','🎨'];
+
+const certs = [
+  { name:"Docker para Desarrolladores",       issuer:"Udemy",             year:2025, hours:"20h", plat:"Udemy",          bg:"#0d1f30", desc:"Contenedores, imágenes, volúmenes, redes y Docker Compose." },
+  { name:"Python para Data Science",          issuer:"Coursera – Google", year:2024, hours:"40h", plat:"Coursera",       bg:"#1a1000", desc:"NumPy, Pandas, Matplotlib, análisis exploratorio de datos." },
+  { name:"Desarrollo Web Full Stack",         issuer:"Platzi",            year:2024, hours:"60h", plat:"Platzi",         bg:"#001a12", desc:"HTML5, CSS3, JavaScript ES6+, Node.js, Express, MongoDB." },
+  { name:"Machine Learning A-Z",             issuer:"Udemy",             year:2024, hours:"44h", plat:"Udemy",          bg:"#1a0010", desc:"Regresión, clasificación, clustering, redes neuronales." },
+  { name:"Git & GitHub Profesional",         issuer:"Platzi",            year:2023, hours:"18h", plat:"Platzi",         bg:"#0d1f30", desc:"Control de versiones, ramas, PRs, GitHub Actions." },
+  { name:"Diseño UI/UX con Figma",           issuer:"Domestika",         year:2023, hours:"30h", plat:"Domestika",      bg:"#1a0a00", desc:"Wireframes, prototipado, design systems y usabilidad." },
+  { name:"PostgreSQL Avanzado",              issuer:"Coursera",          year:2023, hours:"35h", plat:"Coursera",       bg:"#0d1f30", desc:"Optimización de consultas, PL/pgSQL, triggers, índices." },
+  { name:"Java Spring Boot REST API",        issuer:"Udemy",             year:2023, hours:"50h", plat:"Udemy",          bg:"#1a0010", desc:"Spring MVC, JPA, Hibernate, autenticación JWT." },
+  { name:"Liderazgo y Trabajo en Equipo",    issuer:"LinkedIn Learning", year:2023, hours:"12h", plat:"LinkedIn",       bg:"#001020", desc:"Gestión de equipos, comunicación asertiva." },
+  { name:"AWS Cloud Foundations",            issuer:"AWS Training",      year:2024, hours:"20h", plat:"AWS",            bg:"#0d1505", desc:"EC2, S3, RDS, IAM, fundamentos de arquitectura cloud." },
+  { name:"React.js Completo",               issuer:"Udemy",             year:2024, hours:"36h", plat:"Udemy",          bg:"#001a1a", desc:"Hooks, Context, Redux, React Router, testing con Jest." },
+  { name:"IA Ética y Responsable",           issuer:"Coursera",          year:2025, hours:"15h", plat:"Coursera",       bg:"#100d1a", desc:"Sesgo algorítmico, privacidad y regulación de IA." },
+  { name:"Ciberseguridad Fundamentos",       issuer:"Platzi",            year:2024, hours:"22h", plat:"Platzi",         bg:"#0d1f30", desc:"OWASP, hacking ético, firewalls, VPNs, cifrado." },
+  { name:"Power BI Empresarial",             issuer:"Udemy",             year:2024, hours:"25h", plat:"Udemy",          bg:"#1a0a00", desc:"Modelado de datos, DAX, visualizaciones, reportes." },
+  { name:"Flutter & Dart Mobile",            issuer:"Udemy",             year:2023, hours:"48h", plat:"Udemy",          bg:"#001a12", desc:"Widgets, navegación, state management, Firebase." },
+  { name:"Comunicación Profesional",         issuer:"LinkedIn Learning", year:2022, hours:"10h", plat:"LinkedIn",       bg:"#001020", desc:"Presentaciones ejecutivas, negociación, storytelling." },
+  { name:"Kubernetes Fundamentos",           issuer:"Udemy",             year:2025, hours:"28h", plat:"Udemy",          bg:"#0d1f30", desc:"Pods, deployments, services, ingress, Helm charts." },
+  { name:"Tableau Visualización de Datos",   issuer:"Coursera",          year:2024, hours:"20h", plat:"Coursera",       bg:"#1a1000", desc:"Gráficos, dashboards interactivos, storytelling con datos." },
+  { name:"Node.js APIs REST",               issuer:"Platzi",            year:2024, hours:"30h", plat:"Platzi",         bg:"#001a12", desc:"Express.js, middleware, autenticación, despliegue." },
+  { name:"Gestión del Tiempo",              issuer:"Domestika",         year:2023, hours:"8h",  plat:"Domestika",      bg:"#1a0a00", desc:"GTD, Pomodoro, herramientas de productividad personal." },
+  { name:"Scrum Master Fundamentos",        issuer:"Certiprof",         year:2023, hours:"16h", plat:"Certiprof",      bg:"#10001a", desc:"Sprints, retrospectivas, backlog, roles del equipo Scrum." },
+  { name:"Angular Framework Completo",      issuer:"Udemy",             year:2024, hours:"42h", plat:"Udemy",          bg:"#1a0010", desc:"Módulos, componentes, servicios, RxJS, Angular Material." },
+  { name:"Análisis de Datos con Excel",     issuer:"Coursera",          year:2022, hours:"20h", plat:"Coursera",       bg:"#001a00", desc:"Tablas dinámicas, macros VBA, funciones avanzadas." },
+  { name:"Linux para Administradores",      issuer:"Udemy",             year:2023, hours:"32h", plat:"Udemy",          bg:"#0d1505", desc:"Shell scripting, permisos, procesos, redes en Linux." },
+  { name:"MongoDB y NoSQL",                 issuer:"MongoDB University", year:2024, hours:"25h", plat:"MongoDB Uni",   bg:"#001a12", desc:"CRUD, agregaciones, índices, Atlas, replicación." },
+  { name:"Inteligencia de Negocios",        issuer:"Platzi",            year:2023, hours:"30h", plat:"Platzi",         bg:"#1a0a00", desc:"KPIs, ETL, Data Warehouse, estrategia empresarial." },
+  { name:"C++ Programación Avanzada",       issuer:"Udemy",             year:2022, hours:"38h", plat:"Udemy",          bg:"#0d1f30", desc:"Punteros, STL, templates, programación concurrente." },
+  { name:"Diseño de Base de Datos",         issuer:"Coursera",          year:2023, hours:"28h", plat:"Coursera",       bg:"#1a1000", desc:"Modelo E-R, normalización 1FN-3FN, diseño físico." },
+  { name:"TypeScript Completo",             issuer:"Udemy",             year:2024, hours:"22h", plat:"Udemy",          bg:"#001a1a", desc:"Tipado estático, interfaces, generics, decorators." },
+  { name:"DevOps CI/CD GitHub Actions",     issuer:"LinkedIn Learning", year:2025, hours:"18h", plat:"LinkedIn",       bg:"#0d1505", desc:"Pipelines, tests automatizados, deployment continuo." },
+  { name:"Fundamentos de Redes",            issuer:"Cisco NetAcad",     year:2022, hours:"70h", plat:"Cisco",          bg:"#0d1f30", desc:"Modelo OSI, TCP/IP, routing, switching, VLAN." },
+  { name:"Photoshop para Web",              issuer:"Domestika",         year:2022, hours:"15h", plat:"Domestika",      bg:"#1a000a", desc:"Diseño de assets, exportación para web, composición." },
+  { name:"SQL para Análisis de Datos",      issuer:"Udemy",             year:2023, hours:"18h", plat:"Udemy",          bg:"#1a1000", desc:"JOINs complejos, window functions, CTEs, optimización." },
+  { name:"Inglés Técnico para TI",          issuer:"Coursera",          year:2024, hours:"40h", plat:"Coursera",       bg:"#001020", desc:"Vocabulario técnico, documentación, presentaciones." },
+  { name:"R para Estadística",              issuer:"Coursera",          year:2023, hours:"30h", plat:"Coursera",       bg:"#100d1a", desc:"ggplot2, tidyverse, análisis estadístico inferencial." },
+  { name:"Arquitectura de Software",        issuer:"Platzi",            year:2024, hours:"24h", plat:"Platzi",         bg:"#0d1f30", desc:"Microservicios, monolitos, patrones arquitectónicos." },
+  { name:"Pensamiento Crítico",             issuer:"LinkedIn Learning", year:2023, hours:"8h",  plat:"LinkedIn",       bg:"#001020", desc:"Análisis de problemas, toma de decisiones, creatividad." },
+  { name:"Redis y Caching",                issuer:"Udemy",             year:2024, hours:"14h", plat:"Udemy",          bg:"#1a0010", desc:"Estructuras de datos Redis, pub/sub, caching de APIs." },
+  { name:"Testing con JUnit y Mockito",     issuer:"Udemy",             year:2023, hours:"20h", plat:"Udemy",          bg:"#001a12", desc:"TDD, pruebas unitarias, integración y end-to-end." },
+  { name:"Vue.js 3 Fundamentos",           issuer:"Udemy",             year:2024, hours:"28h", plat:"Udemy",          bg:"#001a12", desc:"Composition API, Pinia, Vue Router, componentes." },
+  { name:"Estadística para Data Science",   issuer:"Coursera",          year:2023, hours:"35h", plat:"Coursera",       bg:"#100d1a", desc:"Probabilidad, distribuciones, pruebas de hipótesis." },
+  { name:"Metodologías de Investigación",   issuer:"UNHEVAL",           year:2024, hours:"45h", plat:"UNHEVAL",        bg:"#0d1f30", desc:"Diseño de tesis, metodología cuantitativa y cualitativa." },
+  { name:"Seguridad en Aplicaciones Web",   issuer:"Platzi",            year:2025, hours:"20h", plat:"Platzi",         bg:"#0d1f30", desc:"CSRF, XSS, SQL Injection, CORS, HTTPS, OAuth 2.0." },
+  { name:"TensorFlow para Principiantes",   issuer:"Coursera",          year:2025, hours:"30h", plat:"Coursera",       bg:"#1a1000", desc:"Redes neuronales, CNN, transfer learning, Keras." },
+  { name:"Computación en la Nube Azure",    issuer:"Microsoft Learn",   year:2024, hours:"25h", plat:"Microsoft",      bg:"#00101a", desc:"Máquinas virtuales, App Services, Azure DevOps." },
+  { name:"GraphQL con Apollo",              issuer:"Udemy",             year:2025, hours:"18h", plat:"Udemy",          bg:"#001a1a", desc:"Queries, mutations, subscriptions, federación." },
+  { name:"Electron.js Apps Escritorio",     issuer:"Udemy",             year:2024, hours:"22h", plat:"Udemy",          bg:"#100d1a", desc:"Aplicaciones multiplataforma con tecnologías web." },
+  { name:"Fundamentos de UX Writing",       issuer:"Domestika",         year:2023, hours:"12h", plat:"Domestika",      bg:"#1a000a", desc:"Copywriting para interfaces, microcopies, tono de voz." },
+  { name:"Raspberry Pi y IoT",             issuer:"Udemy",             year:2023, hours:"24h", plat:"Udemy",          bg:"#001a12", desc:"GPIO, sensores, MQTT, proyectos domóticos." },
+  { name:"Blockchain Fundamentos",          issuer:"Coursera",          year:2025, hours:"20h", plat:"Coursera",       bg:"#0d1f30", desc:"Criptografía, smart contracts, Ethereum, Web3 básico." },
+];
+
+function buildUI() {
+  const grid = document.getElementById('certsGrid');
+  const list = document.getElementById('indexList');
+  grid.innerHTML = '';
+  list.innerHTML = '';
+
+  certs.forEach((c, i) => {
+    const icon = icons[i % icons.length];
+    const num  = String(i + 1).padStart(2, '0');
+
+    // Card
+    grid.innerHTML += `
+      <div class="cert-card reveal" id="cert-${i}" style="transition-delay:${(i % 12) * 0.04}s" onclick="abrirModal(${i})">
+        <div class="cert-thumb" style="background:${c.bg};">
+          <span style="font-size:40px;position:relative;z-index:1">${icon}</span>
+          <span class="cert-num">#${num}</span>
+        </div>
+        <div class="cert-body">
+          <div class="cert-name">${c.name}</div>
+          <div class="cert-issuer">${c.issuer}</div>
+          <div class="cert-footer">
+            <span class="cert-year">${c.year}</span>
+            <a class="cert-dl" href="../certificados/cert-${num}.pdf" download onclick="event.stopPropagation()">⬇ PDF</a>
+          </div>
+        </div>
+      </div>`;
+
+    // Ítem índice
+    list.innerHTML += `
+      <li class="index-item" id="idx-${i}" onclick="irA(${i})">
+        <span class="index-num">#${num}</span>
+        ${c.name}
+      </li>`;
+  });
+
+  // Observar reveals
+  document.querySelectorAll('.reveal').forEach(el => {
+    const io = new IntersectionObserver(es => {
+      es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.05 });
+    io.observe(el);
+  });
+}
+
+function irA(i) {
+  document.querySelectorAll('.index-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('idx-' + i).classList.add('active');
+  const card = document.getElementById('cert-' + i);
+  card.classList.add('highlighted');
+  card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => card.classList.remove('highlighted'), 2000);
+}
+
+function abrirModal(i) {
+  const c    = certs[i];
+  const icon = icons[i % icons.length];
+  const num  = String(i + 1).padStart(2, '0');
+  document.getElementById('mIcon').textContent    = icon;
+  document.getElementById('mName').textContent    = c.name;
+  document.getElementById('mIssuer').textContent  = c.issuer;
+  document.getElementById('mDesc').textContent    = c.desc;
+  document.getElementById('mYear').textContent    = c.year;
+  document.getElementById('mHours').textContent   = c.hours;
+  document.getElementById('mPlat').textContent    = c.plat;
+  document.getElementById('mDownload').href       = `../certificados/cert-${num}.pdf`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function cerrarModal(e) { if (e.target.id === 'modal') cerrarModalDirecto(); }
+function cerrarModalDirecto() { document.getElementById('modal').classList.remove('open'); }
+
+function buscar() {
+  const q = document.getElementById('indexSearch').value.toLowerCase();
+  certs.forEach((c, i) => {
+    const match = c.name.toLowerCase().includes(q) || c.issuer.toLowerCase().includes(q);
+    document.getElementById('idx-' + i).style.display  = match ? '' : 'none';
+    document.getElementById('cert-' + i).classList.toggle('hidden', !match);
+  });
+}
+
+buildUI();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModalDirecto(); });
+</script>
+<!-- FOOTER CONTACTO -->
+<footer>
+  <div class="footer-title">Contáctame</div>
+  <div class="contact-btns">
+    <a href="https://www.facebook.com/jharek.orizano" target="_blank" class="contact-btn btn-facebook"><span class="btn-icon">📘</span><span class="btn-label">Facebook</span></a>
+    <a href="https://www.instagram.com/jharekcruz?igsh=dTA5ZHo5NWxmdjNn" target="_blank" class="contact-btn btn-instagram"><span class="btn-icon">📸</span><span class="btn-label">Instagram</span></a>
+    <a href="https://wa.me/51984418050" target="_blank" class="contact-btn btn-whatsapp"><span class="btn-icon">💬</span><span class="btn-label">WhatsApp</span></a>
+    <a href="mailto:cruzorizanojeanpaolyjharek@gmail.com" class="contact-btn btn-gmail"><span class="btn-icon">✉️</span><span class="btn-label">Gmail</span></a>
+  </div>
+  <div class="footer-copy">© 2026 · Cruz Orizano Jenapaoly Jharek · UNHEVAL · Ing. Sistemas</div>
+</footer>
+<script src="../js/global.js"></script>
+</body>
+</html>

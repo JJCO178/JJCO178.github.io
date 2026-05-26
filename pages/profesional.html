@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Profesional — Jenapaoly Cruz Orizano</title>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    .container { max-width: 1100px; margin: 0 auto; padding: 120px 40px 100px; }
+    .resumen { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px 32px; margin-bottom: 60px; border-left: 3px solid var(--cyan); }
+    .resumen p { font-size: 15px; color: var(--muted2); line-height: 1.8; max-width: 800px; }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 36px; }
+    .skill-cat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: all 0.25s; }
+    .skill-cat-card:hover { border-color: var(--border-glow); }
+    .skill-cat-title { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--cyan); text-transform: uppercase; margin-bottom: 16px; }
+    .skill-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .skill-icon { font-size: 15px; flex-shrink: 0; }
+    .skill-name { font-size: 13px; color: var(--text); width: 130px; flex-shrink: 0; }
+    .bar-wrap   { flex: 1; }
+    .bar-bg     { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+    .bar-fill   { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--cyan), var(--rose)); animation: grow 1.4s ease forwards; }
+    @keyframes grow { from { width: 0; } }
+    .bar-pct { font-family: var(--font-mono); font-size: 10px; color: var(--muted); width: 30px; text-align: right; }
+    .proj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; margin-top: 36px; }
+    .proj-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: all 0.3s; }
+    .proj-card:hover { border-color: var(--border-glow); transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+    .proj-header { padding: 22px 22px 14px; }
+    .proj-icon   { font-size: 34px; margin-bottom: 12px; }
+    .proj-name   { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .proj-desc   { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+    .proj-footer { padding: 12px 22px 18px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .proj-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+    .proj-status { font-family: var(--font-mono); font-size: 10px; padding: 4px 10px; border-radius: 4px; }
+    .status-done { background: rgba(74,222,128,0.1); color: var(--green); border: 1px solid rgba(74,222,128,0.25); }
+    .status-wip  { background: rgba(245,200,66,0.1); color: var(--gold);  border: 1px solid rgba(245,200,66,0.25); }
+    .exp-list { margin-top: 36px; }
+    .exp-item { display: flex; gap: 18px; margin-bottom: 20px; align-items: flex-start; }
+    .exp-dot  { width: 12px; height: 12px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); flex-shrink: 0; margin-top: 6px; }
+    .exp-card { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 22px; transition: all 0.25s; }
+    .exp-card:hover { border-color: var(--border-glow); }
+    .exp-role   { font-size: 15px; font-weight: 700; color: #fff; }
+    .exp-org    { font-size: 12px; color: var(--cyan); margin: 4px 0; font-family: var(--font-mono); }
+    .exp-period { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+    .exp-desc   { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+    .obj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 36px; }
+    .obj-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; transition: all 0.25s; }
+    .obj-card:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+    .obj-icon  { font-size: 28px; margin-bottom: 12px; }
+    .obj-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .obj-text  { font-size: 13px; color: var(--muted2); line-height: 1.6; }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<nav>
+  <a class="nav-logo" href="../index.html">
+    <img src="../img/logo_unheval.png" alt="UNHEVAL"/>
+    <img src="../img/logo_sistemas.png" alt="Sistemas"/>
+    <span class="nav-logo-text">JENAPAOLY.CV</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Inicio</a></li>
+    <li><a href="estudios.html">Estudios</a></li>
+    <li><a href="cursos.html">Cursos</a></li>
+    <li><a href="certificados.html">Certificados</a></li>
+    <li><a href="profesional.html" class="active">Profesional</a></li>
+    <li><a href="../admin/editar.html">✏️ Editar</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+<div class="container">
+
+  <p class="section-eyebrow">Perfil Técnico</p>
+  <h1 class="section-heading">Información Profesional</h1>
+
+  <!-- RESUMEN
+       id="cv_bio" → el script de abajo lo actualiza
+       con el texto guardado desde editar.html -->
+  <div class="resumen reveal">
+    <p id="cv_bio">
+      Estudiante de Ingeniería de Sistemas en el 9no ciclo con sólidas competencias en
+      desarrollo de software, análisis de datos y administración de sistemas. Apasionada
+      por el aprendizaje continuo, el trabajo colaborativo y la resolución de problemas
+      mediante tecnología. Busco oportunidades de prácticas pre-profesionales donde
+      pueda aportar y crecer profesionalmente.
+    </p>
+  </div>
+
+  <div class="glow-line"></div>
+
+  <!-- HABILIDADES -->
+  <p class="section-eyebrow">Competencias</p>
+  <h2 class="section-heading" style="font-size:clamp(22px,3vw,36px);">Habilidades Técnicas</h2>
+  <div class="skills-grid">
+    <div class="skill-cat-card reveal">
+      <div class="skill-cat-title">Lenguajes</div>
+      <div class="skill-row"><span class="skill-icon">🐍</span><span class="skill-name">Python</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div></div><span class="bar-pct">80%</span></div>
+      <div class="skill-row"><span class="skill-icon">☕</span><span class="skill-name">Java</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:72%"></div></div></div><span class="bar-pct">72%</span></div>
+      <div class="skill-row"><span class="skill-icon">🌐</span><span class="skill-name">JavaScript</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:68%"></div></div></div><span class="bar-pct">68%</span></div>
+      <div class="skill-row"><span class="skill-icon">🔵</span><span class="skill-name">PHP</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:60%"></div></div></div><span class="bar-pct">60%</span></div>
+    </div>
+    <div class="skill-cat-card reveal" style="transition-delay:0.1s">
+      <div class="skill-cat-title">Bases de Datos</div>
+      <div class="skill-row"><span class="skill-icon">🐘</span><span class="skill-name">PostgreSQL</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:75%"></div></div></div><span class="bar-pct">75%</span></div>
+      <div class="skill-row"><span class="skill-icon">🗃️</span><span class="skill-name">MySQL</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:78%"></div></div></div><span class="bar-pct">78%</span></div>
+      <div class="skill-row"><span class="skill-icon">🍃</span><span class="skill-name">MongoDB</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:55%"></div></div></div><span class="bar-pct">55%</span></div>
+      <div class="skill-row"><span class="skill-icon">⚡</span><span class="skill-name">Redis</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:45%"></div></div></div><span class="bar-pct">45%</span></div>
+    </div>
+    <div class="skill-cat-card reveal" style="transition-delay:0.2s">
+      <div class="skill-cat-title">DevOps & Cloud</div>
+      <div class="skill-row"><span class="skill-icon">🐳</span><span class="skill-name">Docker</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:65%"></div></div></div><span class="bar-pct">65%</span></div>
+      <div class="skill-row"><span class="skill-icon">🐙</span><span class="skill-name">Git/GitHub</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div></div><span class="bar-pct">80%</span></div>
+      <div class="skill-row"><span class="skill-icon">☁️</span><span class="skill-name">AWS</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:45%"></div></div></div><span class="bar-pct">45%</span></div>
+      <div class="skill-row"><span class="skill-icon">🐧</span><span class="skill-name">Linux</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:70%"></div></div></div><span class="bar-pct">70%</span></div>
+    </div>
+    <div class="skill-cat-card reveal" style="transition-delay:0.3s">
+      <div class="skill-cat-title">Habilidades Blandas</div>
+      <div class="skill-row"><span class="skill-icon">🤝</span><span class="skill-name">Trabajo en equipo</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:90%"></div></div></div><span class="bar-pct">90%</span></div>
+      <div class="skill-row"><span class="skill-icon">🎯</span><span class="skill-name">Resolución</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:85%"></div></div></div><span class="bar-pct">85%</span></div>
+      <div class="skill-row"><span class="skill-icon">📢</span><span class="skill-name">Comunicación</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:80%"></div></div></div><span class="bar-pct">80%</span></div>
+      <div class="skill-row"><span class="skill-icon">📚</span><span class="skill-name">Autoaprendizaje</span><div class="bar-wrap"><div class="bar-bg"><div class="bar-fill" style="width:95%"></div></div></div><span class="bar-pct">95%</span></div>
+    </div>
+  </div>
+
+  <div class="glow-line"></div>
+
+  <!-- PROYECTOS -->
+  <p class="section-eyebrow">Portafolio</p>
+  <h2 class="section-heading" style="font-size:clamp(22px,3vw,36px);">Proyectos Destacados</h2>
+  <div class="proj-grid">
+    <div class="proj-card reveal">
+      <div class="proj-header"><div class="proj-icon">🏥</div><div class="proj-name">Sistema de Gestión Hospitalaria</div><div class="proj-desc">Aplicación web para administración de pacientes, citas médicas e historial clínico.</div></div>
+      <div class="proj-footer"><div class="proj-tags"><span class="chip">Java</span><span class="chip">React</span><span class="chip">MySQL</span></div><span class="proj-status status-done">Completado</span></div>
+    </div>
+    <div class="proj-card reveal" style="transition-delay:0.1s">
+      <div class="proj-header"><div class="proj-icon">📦</div><div class="proj-name">Sistema de Inventario MYPE</div><div class="proj-desc">Control de stock, alertas de reposición y reportes en PDF para pequeña empresa comercial.</div></div>
+      <div class="proj-footer"><div class="proj-tags"><span class="chip">PHP</span><span class="chip">MySQL</span><span class="chip">Bootstrap</span></div><span class="proj-status status-done">Completado</span></div>
+    </div>
+    <div class="proj-card reveal" style="transition-delay:0.2s">
+      <div class="proj-header"><div class="proj-icon">📱</div><div class="proj-name">App Móvil Control de Gastos</div><div class="proj-desc">Aplicación Android para registro y análisis de gastos personales con gráficos interactivos.</div></div>
+      <div class="proj-footer"><div class="proj-tags"><span class="chip">Flutter</span><span class="chip">Dart</span><span class="chip">SQLite</span></div><span class="proj-status status-done">Completado</span></div>
+    </div>
+    <div class="proj-card reveal" style="transition-delay:0.3s">
+      <div class="proj-header"><div class="proj-icon">🤖</div><div class="proj-name">Chatbot de Orientación Universitaria</div><div class="proj-desc">Bot NLP para responder preguntas frecuentes de ingresantes de la UNHEVAL vía WhatsApp.</div></div>
+      <div class="proj-footer"><div class="proj-tags"><span class="chip">Python</span><span class="chip">NLP</span><span class="chip">WhatsApp</span></div><span class="proj-status status-wip">En desarrollo</span></div>
+    </div>
+    <div class="proj-card reveal" style="transition-delay:0.4s">
+      <div class="proj-header"><div class="proj-icon">🐳</div><div class="proj-name">CV Online con Docker</div><div class="proj-desc">Este portafolio: múltiples páginas HTML servidas por Nginx en Docker, desplegado en la nube.</div></div>
+      <div class="proj-footer"><div class="proj-tags"><span class="chip">Docker</span><span class="chip">Nginx</span><span class="chip">HTML/CSS</span></div><span class="proj-status status-done">Completado</span></div>
+    </div>
+    <div class="proj-card reveal" style="transition-delay:0.5s">
+      <div class="proj-header"><div class="proj-icon">📊</div><div class="proj-name">Dashboard de Métricas Académicas</div><div class="proj-desc">Visualización de datos académicos universitarios con Power BI conectado a PostgreSQL.</div></div>
+      <div class="proj-footer"><div class="proj-tags"><span class="chip">Power BI</span><span class="chip">PostgreSQL</span><span class="chip">DAX</span></div><span class="proj-status status-done">Completado</span></div>
+    </div>
+  </div>
+
+  <div class="glow-line"></div>
+
+  <!-- EXPERIENCIA -->
+  <p class="section-eyebrow">Trayectoria</p>
+  <h2 class="section-heading" style="font-size:clamp(22px,3vw,36px);">Experiencia</h2>
+  <div class="exp-list">
+    <div class="exp-item reveal">
+      <div class="exp-dot"></div>
+      <div class="exp-card">
+        <div class="exp-role">Practicante de Desarrollo de Software</div>
+        <div class="exp-org">Municipalidad Provincial de Huánuco · TI</div>
+        <div class="exp-period">Junio 2024 – Agosto 2024 · 3 meses</div>
+        <div class="exp-desc">Desarrollo de módulos web para el sistema de gestión de trámites documentarios. Mantenimiento de base de datos PostgreSQL y soporte técnico a usuarios internos.</div>
+      </div>
+    </div>
+    <div class="exp-item reveal" style="transition-delay:0.1s">
+      <div class="exp-dot"></div>
+      <div class="exp-card">
+        <div class="exp-role">Monitora Académica — Programación</div>
+        <div class="exp-org">UNHEVAL · Facultad de Ingeniería</div>
+        <div class="exp-period">2023 · 1 año</div>
+        <div class="exp-desc">Apoyo pedagógico en laboratorios de Algoritmos y Programación I y II. Corrección de prácticas y asesoría personalizada a estudiantes de ciclos iniciales.</div>
+      </div>
+    </div>
+    <div class="exp-item reveal" style="transition-delay:0.2s">
+      <div class="exp-dot"></div>
+      <div class="exp-card">
+        <div class="exp-role">Freelance — Desarrollo Web</div>
+        <div class="exp-org">Clientes locales · Huánuco</div>
+        <div class="exp-period">2022 – Presente</div>
+        <div class="exp-desc">Diseño y desarrollo de sitios web para pequeños negocios locales: landing pages, tiendas virtuales y sistemas de reservas.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="glow-line"></div>
+
+  <!-- OBJETIVOS -->
+  <p class="section-eyebrow">Metas</p>
+  <h2 class="section-heading" style="font-size:clamp(22px,3vw,36px);">Objetivos Profesionales</h2>
+  <div class="obj-grid">
+    <div class="obj-card reveal"><div class="obj-icon">🎓</div><div class="obj-title">Titularme</div><div class="obj-text">Graduarme con tesis en el área de sistemas inteligentes y obtener el título de Ingeniero de Sistemas.</div></div>
+    <div class="obj-card reveal" style="transition-delay:0.1s"><div class="obj-icon">☁️</div><div class="obj-title">Certificación Cloud</div><div class="obj-text">Obtener la certificación AWS Solutions Architect Associate para el 2026.</div></div>
+    <div class="obj-card reveal" style="transition-delay:0.2s"><div class="obj-icon">🤖</div><div class="obj-title">Especialización IA</div><div class="obj-text">Profundizar en Machine Learning y aplicarla a problemas de gestión pública regional.</div></div>
+    <div class="obj-card reveal" style="transition-delay:0.3s"><div class="obj-icon">🌎</div><div class="obj-title">Trabajo internacional</div><div class="obj-text">Desarrollar proyectos de impacto en organizaciones internacionales o startups tecnológicas.</div></div>
+  </div>
+
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-title">Contáctame</div>
+  <div class="contact-btns">
+    <a href="https://www.facebook.com/jharek.orizano" target="_blank" class="contact-btn btn-facebook"><span class="btn-icon">📘</span><span class="btn-label">Facebook</span></a>
+    <a href="https://www.instagram.com/jharekcruz?igsh=dTA5ZHo5NWxmdjNn" target="_blank" class="contact-btn btn-instagram"><span class="btn-icon">📸</span><span class="btn-label">Instagram</span></a>
+    <a href="https://wa.me/51984418050" target="_blank" class="contact-btn btn-whatsapp"><span class="btn-icon">💬</span><span class="btn-label">WhatsApp</span></a>
+    <a href="mailto:cruzorizanojeanpaolyjharek@gmail.com" class="contact-btn btn-gmail"><span class="btn-icon">✉️</span><span class="btn-label">Gmail</span></a>
+  </div>
+  <div class="footer-copy">© 2026 · Cruz Orizano Jenapaoly Jharek · UNHEVAL · Ing. Sistemas</div>
+</footer>
+
+<!--
+  Script que lee el resumen guardado desde editar.html
+  y lo muestra en el párrafo con id="cv_bio"
+-->
+<script>
+(function() {
+  const d = JSON.parse(localStorage.getItem('cv_main') || '{}');
+  if (d.bio) {
+    const el = document.getElementById('cv_bio');
+    if (el) el.textContent = d.bio;
+  }
+})();
+</script>
+
+<script src="../js/global.js"></script>
+</body>
+</html>

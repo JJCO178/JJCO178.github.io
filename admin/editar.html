@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Editar CV — Jenapaoly Cruz Orizano</title>
+  <link rel="stylesheet" href="../css/global.css"/>
+  <style>
+    .container { max-width: 900px; margin: 0 auto; padding: 120px 40px 100px; }
+
+    .admin-header {
+      background: linear-gradient(135deg, rgba(99,210,255,0.08), rgba(255,107,138,0.05));
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .admin-badge { font-size: 44px; }
+    .admin-title { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: #fff; }
+    .admin-sub   { font-size: 13px; color: var(--muted2); margin-top: 4px; }
+
+    .form-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      margin-bottom: 20px;
+    }
+    .form-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media(max-width:600px){ .form-grid { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label { font-size: 11px; color: var(--muted2); font-family: var(--font-mono); letter-spacing: 1px; text-transform: uppercase; }
+
+    .field input, .field textarea {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      width: 100%;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field textarea:focus { border-color: var(--border-glow); }
+    .field textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+    /* donde aparece cada campo */
+    .field-hint {
+      font-size: 10px;
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      opacity: 0.6;
+      margin-top: 3px;
+    }
+
+    /* Upload foto */
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 36px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+    }
+    .upload-area:hover { border-color: var(--border-glow); background: rgba(99,210,255,0.03); }
+    .upload-area.drag  { border-color: var(--cyan); background: rgba(99,210,255,0.06); }
+    #fotoInput { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+    .upload-icon { font-size: 44px; margin-bottom: 10px; }
+    .upload-text { font-size: 14px; color: var(--muted2); }
+    .upload-hint { font-size: 11px; color: var(--muted); margin-top: 6px; font-family: var(--font-mono); }
+
+    .foto-preview { display: none; text-align: center; margin-top: 18px; }
+    .foto-preview img { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid var(--cyan); box-shadow: 0 0 28px rgba(99,210,255,0.3); }
+    .foto-preview p { font-size: 12px; color: var(--green); margin-top: 8px; }
+    .btn-quitar { margin-top: 8px; background: none; border: 1px solid var(--rose); color: var(--rose); border-radius: 6px; padding: 5px 14px; cursor: pointer; font-size: 12px; font-family: var(--font-body); }
+
+    /* Vista previa */
+    .live-preview {
+      background: var(--surface2);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 36px;
+    }
+    .preview-label { font-family: var(--font-mono); font-size: 10px; color: var(--cyan); letter-spacing: 2px; margin-bottom: 16px; }
+    .preview-top { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+    .preview-avatar {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--rose));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 24px; color: #fff;
+      flex-shrink: 0; overflow: hidden;
+    }
+    .preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .preview-name { font-family: var(--font-display); font-size: 22px; color: #fff; }
+    .preview-role { font-size: 13px; color: var(--cyan); font-family: var(--font-mono); margin-top: 4px; }
+    .preview-bio  { font-size: 13px; color: var(--muted2); line-height: 1.7; margin-top: 14px; }
+    .preview-email { font-size: 12px; color: var(--muted2); margin-top: 8px; }
+
+    /* Botón guardar */
+    .save-bar { position: sticky; bottom: 28px; display: flex; justify-content: center; margin-top: 36px; z-index: 10; }
+    .btn-save {
+      background: linear-gradient(135deg, var(--cyan), #00b4d8);
+      color: #050810; font-size: 15px; font-weight: 700;
+      font-family: var(--font-body); border: none; border-radius: 12px;
+      padding: 16px 52px; cursor: pointer;
+      box-shadow: 0 8px 30px rgba(99,210,255,0.4);
+      transition: all 0.25s; display: flex; align-items: center; gap: 10px;
+    }
+    .btn-save:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(99,210,255,0.5); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--green); color: #050810;
+      font-weight: 700; font-size: 14px;
+      padding: 14px 28px; border-radius: 10px;
+      z-index: 9999; transition: transform 0.3s ease;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+
+<nav>
+  <a class="nav-logo" href="../index.html">
+    <img src="../img/logo_unheval.png" alt="UNHEVAL"/>
+    <img src="../img/logo_sistemas.png" alt="Sistemas"/>
+    <span class="nav-logo-text">JENAPAOLY.CV</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="../index.html">Inicio</a></li>
+    <li><a href="../pages/estudios.html">Estudios</a></li>
+    <li><a href="../pages/cursos.html">Cursos</a></li>
+    <li><a href="../pages/certificados.html">Certificados</a></li>
+    <li><a href="../pages/profesional.html">Profesional</a></li>
+    <li><a href="editar.html" class="active">✏️ Editar</a></li>
+  </ul>
+</nav>
+
+<div class="page">
+<div class="container">
+
+  <div class="admin-header reveal">
+    <div class="admin-badge">✏️</div>
+    <div>
+      <div class="admin-title">Panel de Edición</div>
+      <div class="admin-sub">Solo campos que aparecen en el sitio · Guarda y se actualiza en index.html</div>
+    </div>
+  </div>
+
+  <!-- FOTO -->
+  <div class="form-section reveal">
+    <div class="form-title">📷 Foto de Perfil</div>
+    <p style="font-size:13px;color:var(--muted2);margin-bottom:16px;">Aparece en: <span style="color:var(--cyan)">Inicio → foto principal con anillos</span></p>
+    <div class="upload-area" id="uploadArea">
+      <input type="file" id="fotoInput" accept="image/*" onchange="handleFoto(event)"/>
+      <div class="upload-icon">🖼️</div>
+      <div class="upload-text">Arrastra tu foto o <strong style="color:var(--cyan)">haz clic</strong> para seleccionar</div>
+      <div class="upload-hint">PNG, JPG · Máx 5MB · Recomendado cuadrada 400x400</div>
+    </div>
+    <div class="foto-preview" id="fotoPreview">
+      <img id="prevImg" src="" alt="Foto"/>
+      <p>✅ Foto cargada correctamente</p>
+      <button class="btn-quitar" onclick="quitarFoto()">Quitar foto</button>
+    </div>
+  </div>
+
+  <!-- INFO PERSONAL -->
+  <div class="form-section reveal">
+    <div class="form-title">👤 Información Personal</div>
+
+    <div class="form-grid">
+
+      <div class="field">
+        <label>Nombre completo</label>
+        <input id="f_nombre" type="text" placeholder="Cruz Orizano Jenapaoly Jharek"/>
+        <span class="field-hint">↳ Aparece en: Inicio (hero y sección info)</span>
+      </div>
+
+      <div class="field">
+        <label>Carrera</label>
+        <input id="f_carrera" type="text" placeholder="Ingeniería de Sistemas"/>
+        <span class="field-hint">↳ Aparece en: Inicio (debajo del nombre)</span>
+      </div>
+
+      <div class="field">
+        <label>Ciclo actual</label>
+        <input id="f_ciclo" type="text" placeholder="9no Ciclo"/>
+        <span class="field-hint">↳ Aparece en: Inicio (debajo del nombre)</span>
+      </div>
+
+      <div class="field">
+        <label>Universidad</label>
+        <input id="f_uni" type="text" placeholder="Universidad Nacional Hermilio Valdizán"/>
+        <span class="field-hint">↳ Aparece en: Inicio (sección info)</span>
+      </div>
+
+      <div class="field">
+        <label>Ciudad</label>
+        <input id="f_ciudad" type="text" placeholder="Huánuco, Perú"/>
+        <span class="field-hint">↳ Aparece en: Inicio (sección info y badge)</span>
+      </div>
+
+      <div class="field">
+        <label>Email</label>
+        <input id="f_email" type="email" placeholder="cruzorizanojeanpaolyjharek@gmail.com"/>
+        <span class="field-hint">↳ Aparece en: Inicio (sección info)</span>
+      </div>
+
+      <div class="field full">
+        <label>Resumen profesional</label>
+        <textarea id="f_bio" placeholder="Estudiante de Ingeniería de Sistemas en el 9no ciclo con sólidas competencias en desarrollo de software..."></textarea>
+        <span class="field-hint">↳ Aparece en: Profesional (sección resumen)</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- VISTA PREVIA -->
+  <div class="live-preview reveal">
+    <div class="preview-label">VISTA PREVIA EN TIEMPO REAL</div>
+    <div class="preview-top">
+      <div class="preview-avatar" id="prevAvatar">JJ</div>
+      <div>
+        <div class="preview-name" id="prev_nombre">Cruz Orizano Jenapaoly Jharek</div>
+        <div class="preview-role" id="prev_role">Ingeniería de Sistemas · 9no Ciclo · UNHEVAL</div>
+        <div class="preview-email" id="prev_email"></div>
+      </div>
+    </div>
+    <div class="preview-bio" id="prev_bio">Tu resumen profesional aparecerá aquí...</div>
+  </div>
+
+  <!-- GUARDAR -->
+  <div class="save-bar">
+    <button class="btn-save" onclick="guardar()">💾 Guardar cambios</button>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast">✅ ¡Cambios guardados! Abre index.html para verlos.</div>
+
+<script>
+const K = { main:'cv_main', foto:'cv_foto' };
+
+function cargar() {
+  const d = JSON.parse(localStorage.getItem(K.main) || '{}');
+  ['nombre','carrera','ciclo','uni','ciudad','email','bio'].forEach(f => {
+    const el = document.getElementById('f_' + f);
+    if (el && d[f]) el.value = d[f];
+  });
+  const foto = localStorage.getItem(K.foto);
+  if (foto) mostrarFoto(foto);
+  actualizarPreview();
+}
+
+function guardar() {
+  const d = {};
+  ['nombre','carrera','ciclo','uni','ciudad','email','bio'].forEach(f => {
+    const el = document.getElementById('f_' + f);
+    if (el) d[f] = el.value;
+  });
+  localStorage.setItem(K.main, JSON.stringify(d));
+  mostrarToast();
+  actualizarPreview();
+}
+
+function actualizarPreview() {
+  const nombre  = document.getElementById('f_nombre')?.value  || 'Cruz Orizano Jenapaoly Jharek';
+  const carrera = document.getElementById('f_carrera')?.value || 'Ingeniería de Sistemas';
+  const ciclo   = document.getElementById('f_ciclo')?.value   || '9no Ciclo';
+  const uni     = document.getElementById('f_uni')?.value     || 'UNHEVAL';
+  const email   = document.getElementById('f_email')?.value   || '';
+  const bio     = document.getElementById('f_bio')?.value     || 'Tu resumen profesional aparecerá aquí...';
+
+  document.getElementById('prev_nombre').textContent = nombre;
+  document.getElementById('prev_role').textContent   = `${carrera} · ${ciclo} · ${uni}`;
+  document.getElementById('prev_bio').textContent    = bio;
+  document.getElementById('prev_email').textContent  = email ? `✉ ${email}` : '';
+
+  const av = document.getElementById('prevAvatar');
+  const fotoSrc = localStorage.getItem(K.foto);
+  if (fotoSrc) {
+    av.innerHTML = `<img src="${fotoSrc}" alt="foto"/>`;
+  } else {
+    const ini = nombre.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    av.textContent = ini || 'JJ';
+  }
+}
+
+['f_nombre','f_carrera','f_ciclo','f_uni','f_email','f_bio'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', actualizarPreview);
+});
+
+function handleFoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 5*1024*1024) { alert('Máximo 5MB'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    localStorage.setItem(K.foto, ev.target.result);
+    mostrarFoto(ev.target.result);
+    actualizarPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+function mostrarFoto(src) {
+  document.getElementById('prevImg').src = src;
+  document.getElementById('fotoPreview').style.display = 'block';
+}
+
+function quitarFoto() {
+  localStorage.removeItem(K.foto);
+  document.getElementById('fotoPreview').style.display = 'none';
+  document.getElementById('fotoInput').value = '';
+  actualizarPreview();
+}
+
+const area = document.getElementById('uploadArea');
+area.addEventListener('dragover',  e => { e.preventDefault(); area.classList.add('drag'); });
+area.addEventListener('dragleave', () => area.classList.remove('drag'));
+area.addEventListener('drop', e => {
+  e.preventDefault(); area.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) handleFoto({ target: { files: [file] } });
+});
+
+function mostrarToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+cargar();
+</script>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-title">Contáctame</div>
+  <div class="contact-btns">
+    <a href="https://facebook.com/TU_USUARIO" target="_blank" class="contact-btn btn-facebook"><span class="btn-icon">📘</span><span class="btn-label">Facebook</span></a>
+    <a href="https://instagram.com/TU_USUARIO" target="_blank" class="contact-btn btn-instagram"><span class="btn-icon">📸</span><span class="btn-label">Instagram</span></a>
+    <a href="https://wa.me/51960000000" target="_blank" class="contact-btn btn-whatsapp"><span class="btn-icon">💬</span><span class="btn-label">WhatsApp</span></a>
+    <a href="mailto:cruzorizanojeanpaolyjharek@gmail.com" class="contact-btn btn-gmail"><span class="btn-icon">✉️</span><span class="btn-label">Gmail</span></a>
+  </div>
+  <div class="footer-copy">© 2026 · Cruz Orizano Jenapaoly Jharek · UNHEVAL · Ing. Sistemas</div>
+</footer>
+<script src="../js/global.js"></script>
+</body>
+</html>
